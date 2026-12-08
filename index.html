@@ -39,14 +39,7 @@
         lockScreen("Direct link access is disabled. Please launch this app from Sovan Web Studio Portal.");
         return;
       }
-      // 3. Block embedding on unauthorized third-party domains
-      if (window.location.ancestorOrigins && window.location.ancestorOrigins.length > 0) {
-        var parentOrigin = window.location.ancestorOrigins[0];
-        if (parentOrigin !== location.origin && !parentOrigin.includes("localhost") && !parentOrigin.includes("127.0.0.1")) {
-          lockScreen("Unauthorized domain. This app can only run inside Sovan Web Studio Portal.");
-          return;
-        }
-      }
+
       // 4. Disable Right-Click (except inside text inputs) & DevTools / View-Source / Save shortcuts
       document.addEventListener("contextmenu", function (e) {
         if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
@@ -458,8 +451,9 @@
   <div id="toast-box" class="no-print fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold border border-emerald-400"></div>
 
   <script>
-    const BRAND_KEY = "sbip_branding_v1";
-    const BILLS_KEY = "sbip_bills_v1";
+    const SWS_UID = (new URLSearchParams(window.location.search).get("sws_uid") || "default").replace(/[^a-zA-Z0-9_-]/g, "");
+    const BRAND_KEY = "sbip_branding_v1_" + SWS_UID;
+    const BILLS_KEY = "sbip_bills_v1_" + SWS_UID;
 
     let brandData = {
       name: "", tagline: "", phone: "", email: "", address: "", gstin: "", upi: "",
