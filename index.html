@@ -21,15 +21,44 @@
 </head>
 <body class="min-h-screen text-slate-800 antialiased overflow-x-hidden">
 
-  <!-- OPTIONAL PORTAL LOCK GUARD (Set REQUIRE_PORTAL_FRAME = true to lock exclusively inside Portal iframe) -->
+  <!-- MULTI-LAYER SECURITY & PORTAL LOCK GUARD -->
   <script>
     (function () {
-      const REQUIRE_PORTAL_FRAME = true;
-      if (REQUIRE_PORTAL_FRAME && window.self === window.top) {
+      function lockScreen(msg) {
         document.addEventListener("DOMContentLoaded", function () {
-          document.body.innerHTML = "<div style='text-align:center;margin-top:20vh;font-family:sans-serif;color:#0F172A'><h2>Access Restricted</h2><p>Please open this app from your member portal.</p></div>";
+          document.body.innerHTML = "<div style='text-align:center;margin-top:22vh;padding:20px;font-family:sans-serif;color:#064E3B'><h2>🔒 Access Restricted</h2><p style='color:#475569;font-size:14px;margin-top:8px'>" + msg + "</p></div>";
         });
       }
+      // 1. Block local file:// execution (prevents saved HTML copy)
+      if (location.protocol === "file:") {
+        lockScreen("Unauthorized local copy. Please open via Sovan Web Studio Portal.");
+        return;
+      }
+      // 2. Block direct link access outside Portal iframe
+      if (window.self === window.top) {
+        lockScreen("Direct link access is disabled. Please launch this app from Sovan Web Studio Portal.");
+        return;
+      }
+      // 3. Block embedding on unauthorized third-party domains
+      if (window.location.ancestorOrigins && window.location.ancestorOrigins.length > 0) {
+        var parentOrigin = window.location.ancestorOrigins[0];
+        if (parentOrigin !== location.origin && !parentOrigin.includes("localhost") && !parentOrigin.includes("127.0.0.1")) {
+          lockScreen("Unauthorized domain. This app can only run inside Sovan Web Studio Portal.");
+          return;
+        }
+      }
+      // 4. Disable Right-Click (except inside text inputs) & DevTools / View-Source / Save shortcuts
+      document.addEventListener("contextmenu", function (e) {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+        e.preventDefault();
+      });
+      document.addEventListener("keydown", function (e) {
+        var k = (e.key || "").toUpperCase();
+        if (e.key === "F12" || ((e.ctrlKey || e.metaKey) && e.shiftKey && (k === "I" || k === "J" || k === "C")) || ((e.ctrlKey || e.metaKey) && (k === "U" || k === "S"))) {
+          e.preventDefault();
+          return false;
+        }
+      });
     })();
   </script>
 
